@@ -96,7 +96,7 @@ public sealed class MainMenuLanguage : MonoBehaviour
 
         _quitLabel = _quit.GetComponentInChildren<TMP_Text>(true);
         _quitGroup = _quit.GetComponent<CanvasGroup>();
-        _font = MainMenuCredits.PickFont(_quitLabel);
+        _font = PickFont(_quitLabel);
 
         _button = MakeButton((RectTransform)transform, "Btn_Language", GameLanguage.ButtonLabel, 30f,
             new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-48f, 36f), new Vector2(360f, 56f),
@@ -112,6 +112,20 @@ public sealed class MainMenuLanguage : MonoBehaviour
     }
 
     private TMP_Text _startLabel;
+
+    /// <summary>한글이 있는 글꼴을 고른다(QUIT 글자 글꼴이 한글을 가지면 그것, 아니면 불러온 글꼴 중에서).</summary>
+    private static TMP_FontAsset PickFont(TMP_Text quitLabel)
+    {
+        TMP_FontAsset font = quitLabel != null ? quitLabel.font : null;
+        if (font != null && font.HasCharacter('제', true, true)) return font;
+
+        foreach (TMP_FontAsset f in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+        {
+            if (f != null && f.HasCharacter('제', true, true)) return f;
+        }
+
+        return font;
+    }
 
     private Button FindButton(string buttonName)
     {

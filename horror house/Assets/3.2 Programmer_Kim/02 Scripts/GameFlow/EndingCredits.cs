@@ -65,6 +65,9 @@ public sealed class EndingCredits
         string format = LabelFormat == "엔딩 {0}" ? Loc.T("credits.ending", "엔딩 {0}") : Loc.K(LabelFormat);
         if (label != null) label.text = string.Format(format, ending);
 
+        BuildSupportBlock(Instance.transform, label != null ? label.font : null, fade);
+        EndingRecord.MarkSeen();   // 메인 화면 「For Player...」 버튼이 이 기록을 본다
+
         Button quit = Instance.GetComponentInChildren<Button>(true);
         TMPro.TMP_Text quitLabel = quit != null ? quit.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
         if (quit != null)
@@ -98,6 +101,80 @@ public sealed class EndingCredits
         }
 
         yield return FadeTo(1f, FadeOutSeconds);
+    }
+
+    // 종이 위 제작지원 블록 자리(1920×1080 그림 기준, 왼쪽 위가 원점인 픽셀). 그림 속 「TEAM BROKEN COMPASS」 로고 아래.
+    private const float PaperCenterX = 1004f;
+    private const float SupportLabelY = 668f;
+    private const float LogoRowY = 745f;
+    private const float NcaiWidth = 150f;     // NCAI 로고 폭(옛 높이 48 기준 ≈ 215)
+    private const float TecherHeight = 72f;   // 하이테커 로고 높이(옛 48)
+    private const float LogoGap = 56f;
+    private const float ThanksY1 = 880f;
+    private const float ThanksY2 = 922f;
+    private static readonly Color TextColor = new Color(0.16f, 0.16f, 0.16f, 1f);
+
+    /// <summary>
+    /// 종이 위에 [제작지원] · NCAI · 하이테커 로고 · 감사 문구 두 줄을 얹는다(글자는 <see cref="Loc"/>를 거쳐 영어 버전도 나온다).
+    /// 배경 그림(bg_final.png)에는 이 부분이 비어 있다. 위치는 그림과 같은 비율(앵커)로 잡아 화면 비율이 달라도 종이를 따라간다.
+    /// </summary>
+    private static void BuildSupportBlock(Transform root, TMPro.TMP_FontAsset font, Transform fade)
+    {
+        AddText(root, "Txt_Support", Loc.T("credits.support", "제작지원"), font, 26f, SupportLabelY);
+
+        Sprite ncai = CompanyLogos.NcaiOnLight;
+        Sprite tecer = CompanyLogos.HighTecher;
+        // 두 로고가 비슷한 크기로 보이게 — NCAI는 가로로 길어 폭 기준으로 줄이고, 하이테커는 폭이 좁아 높이 기준으로 키운다.
+        float wN = ncai != null ? NcaiWidth : 0f;
+        float hN = ncai != null ? NcaiWidth / CompanyLogos.Aspect(ncai) : 0f;
+        float hT = tecer != null ? TecherHeight : 0f;
+        float wT = tecer != null ? TecherHeight * CompanyLogos.Aspect(tecer) : 0f;
+        float gap = (ncai != null && tecer != null) ? LogoGap : 0f;
+        float left = PaperCenterX - (wN + gap + wT) * 0.5f;
+        if (ncai != null) AddLogo(root, "Logo_Ncai", ncai, left + wN * 0.5f, wN, hN);
+        if (tecer != null) AddLogo(root, "Logo_HighTecher", tecer, left + wN + gap + wT * 0.5f, wT, hT);
+
+        AddText(root, "Txt_Thanks1", Loc.T("credits.thanks1", "근무해주셔서 감사합니다."), font, 24f, ThanksY1);
+        AddText(root, "Txt_Thanks2", Loc.T("credits.thanks2", "다시 뵐 날을 기대하겠습니다."), font, 24f, ThanksY2);
+
+        // 검은 덮개(Fade)가 늘 맨 위
+        if (fade != null) fade.SetAsLastSibling();
+    }
+
+    private static RectTransform NewRect(Transform parent, string name, float pixelX, float pixelY, Vector2 size)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        RectTransform rt = (RectTransform)go.transform;
+        Vector2 anchor = new Vector2(pixelX / 1920f, 1f - pixelY / 1080f);
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    private static void AddLogo(Transform parent, string name, Sprite sprite, float pixelX, float width, float height)
+    {
+        RectTransform rt = NewRect(parent, name, pixelX, LogoRowY, new Vector2(width, height));
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+    }
+
+    private static void AddText(Transform parent, string name, string text, TMPro.TMP_FontAsset font, float size, float pixelY)
+    {
+        RectTransform rt = NewRect(parent, name, PaperCenterX, pixelY, new Vector2(720f, 44f));
+        TMPro.TextMeshProUGUI tmp = rt.gameObject.AddComponent<TMPro.TextMeshProUGUI>();
+        if (font != null) tmp.font = font;
+        tmp.text = text;
+        tmp.fontSize = size;
+        tmp.color = TextColor;
+        tmp.alignment = TMPro.TextAlignmentOptions.Center;
+        tmp.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        tmp.raycastTarget = false;
     }
 
     /// <summary>넘긴다(QUIT 버튼도 이것을 부른다).</summary>

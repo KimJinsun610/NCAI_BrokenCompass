@@ -95,6 +95,7 @@ public static class GameLanguage
             { "OPTIONS", "설정" },
             { "QUIT", "종료" },
             { "Thanks for...", "도움주신 분들..." },
+            { "For Player...", "플레이해주신 분들께..." },
             // 설정 화면(일시정지·메인 OPTIONS 공용)
             { "LIGHT", "밝기" },
             { "MOUSE", "마우스 감도" },

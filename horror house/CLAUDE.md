@@ -85,10 +85,10 @@
 
 ### 2.6 판정 입력의 공통 원칙
 
-- **응시**: 카메라 중앙의 **첫 가시 충돌체**. 벽·닫힌 문을 관통해 세지 않습니다. 대상이 바뀌거나 가려지면 연속 시간은 0. 프레임레이트와 무관한 고정 간격 누적(§5.5).
+- **응시**: 카메라 중앙의 **첫 가시 충돌체**. 벽·닫힌 문을 관통해 세지 않습니다. 대상이 바뀌거나 가려지면 연속 시간은 0. 프레임레이트와 무관한 고정 간격 누적(`.claude/rules/signals-sensors.md`).
 - **근접**: 발밑 기준점과 바닥 기준점의 **수평 거리**.
 - **공간 경계**: 문 상태가 아니라 발밑 기준점의 진입·이탈. 경계 위에서는 직전 공간 유지.
-- **문**: 명령 수락과 닫힘 완료를 별도 신호로, 조작 출처(`ActionSource.Player`/`Direction`)를 구분합니다(§4.5).
+- **문**: 명령 수락과 닫힘 완료를 별도 신호로, 조작 출처(`ActionSource.Player`/`Direction`)를 구분합니다(`.claude/rules/door-interaction.md`).
 - 수치(시간·거리)는 코드에 박지 말고 `SensingRules`·데이터(SO)에 둡니다.
 - **새 조작을 요구하는 콘텐츠는 구현하지 말고 기획에 되돌리십시오.** 조작: 마우스 룩 + WASD, E 상호작용, 좌클릭 손전등, 우클릭 태블릿, Tab 메시지/수칙 전환, R 배터리, Esc 일시정지.
 
@@ -117,9 +117,9 @@ unity status        # 에디터 인스턴스가 "ready"인지 확인
 unity command console_status   # 컴파일 실패 여부와 콘솔 카운트
 ```
 
-- MCP 설정은 `claude_desktop_config.json`의 `--project-path`(G: 경로)입니다.
+- MCP 서버는 `unity.exe mcp --project-path <이 폴더>`로 등록합니다(Claude 데스크탑 앱은 `claude_desktop_config.json`, Claude Code는 `claude mcp add` 또는 `.mcp.json`).
 - **작업 전에 에디터가 `ready`인지 먼저 확인하십시오.** 에디터가 닫혀 있으면 사용자에게 Unity Hub로 열어 달라고 요청합니다.
-- **`com.unity.pipeline`은 `Packages/manifest.json`에 있어야 합니다.** 병합 때 빠질 수 있습니다. MCP 서버가 에디터보다 먼저 켜지면 도구가 0개로 보입니다 → 에디터를 띄운 뒤 앱을 재시작합니다.
+- **`com.unity.pipeline`은 `Packages/manifest.json`에 있어야 합니다.** 병합 때 빠질 수 있습니다. MCP 서버가 에디터보다 먼저 켜지면 도구가 0개로 보입니다 → 에디터를 띄운 뒤 MCP를 다시 연결합니다(데스크탑 앱은 재시작, Claude Code는 `/mcp`).
 - 에디터 창이 뒤에 있으면 컴파일·패키지 해석·플레이 틱이 멈춥니다 → `editor_focus`(사용자에게 알리고) 또는 사용자에게 창을 앞으로 가져와 달라고 요청.
 - **모달 대화상자가 뜨면 명령이 멈춥니다.** 확인 대화상자를 띄우는 메뉴를 MCP로 실행하지 마십시오.
 - **연결이 안 되는데 에디터는 켜져 있다면 Safe Mode(컴파일 에러)를 먼저 의심하십시오.**
@@ -143,16 +143,6 @@ unity command console_status   # 컴파일 실패 여부와 콘솔 카운트
 7. 조도 연출은 **Game 뷰**로 확인합니다(Scene 뷰가 초록색이면 디버그 드로우 모드입니다).
 8. `capture_game_view save_path`는 `Assets/` 기준 경로입니다 — 검수 캡처를 프로젝트 안에 남기지 마십시오.
 
-### 3.4 경비실 CCTV · 엠비언트 (런타임 자동 설치)
-
-- **CCTV** `Assets/_Game/Flow/Cctv/`(`CctvSystem`·`CctvConfigSO`·`CctvOnlyVisible`), `Resources/CctvConfig.asset`, 셰이더 `Resources/Cctv/CctvScreen.shader`.
-  - 320×240 RT 하나, 카메라 5대 중 고른 채널만 한 프레임 켜서 그립니다. 카메라마다 자식 IR 스폿을 그리는 동안만 켭니다. **노이즈는 작게** — 화면이 플레이어 후처리를 한 번 더 거칩니다.
-  - `Old CRT Monitor`는 **로컬 Z가 위, −Y가 앞**입니다.
-  - `CctvOnlyVisible`을 붙인 물체는 CCTV 카메라에만 보입니다(그림자 끔).
-  - 화면 속 사람·얼굴 점프스케어 중에는 채널 잠금(`ChannelLocked`). K1 판정은 그만보기(`PlayerLeftView` → `SignalKind.CctvLeft`) 위반(`KeepWatchingJudge`).
-- **엠비언트** `Assets/_Game/Flow/Ambience/`, `Resources/AmbienceConfig.asset`. 바탕·룸톤·불안 레이어·원샷 네 겹, 구간은 `EventBus.BandChanged`(청각)로만 받습니다. 공개 API `AmbiencePlayer.PlayAt` · `PlayStinger` · `Duck`.
-- 설치 방식: `RuntimeInitializeOnLoadMethod(AfterSceneLoad)` + `SceneManager.sceneLoaded`(흐름이 Main→Loading→PlayScene이라 첫 씬만 보면 놓칩니다). 런타임 오브젝트에 `DontSave`를 붙이지 않습니다(§5.5).
-
 ---
 
 ## 4. 코드 구조
@@ -161,26 +151,13 @@ unity command console_status   # 컴파일 실패 여부와 콘솔 카운트
 
 ```
 Assets/_Game/
-├── Scripts/NightDuty.Core.asmdef     references: [InstructionDT]   판정 · 수치 · 편성 (Tests·Editor에 InternalsVisibleTo)
-│   ├── Core/          Vocabulary · Bands · EventBus · IFearAxisReader · Deltas · SensingRules · BodyRules
-│   ├── Data/          RuleSO(태블릿 표시 전용) · NightDeckTableSO(빈 폴백, 김진선님 TabletDocument가 읽음)
-│   ├── Rules/         JudgeSignal (신호 어휘)
-│   ├── FinalRules/    FinalRuleBook · FinalJudges (수칙 판정)
-│   ├── Program/       NightProgram · ProgramCatalog · ProgramDirector (밤 편성 · 수칙/조우 카탈로그)
-│   ├── Paradox/       ParadoxCatalog · ParadoxPlanner · ParadoxRun · UnavoidableCatalog · UnavoidableRun
-│   ├── Inspection/    InspectionBoard · InspectionCatalog · InspectionPlan · AnomalyLook · InspectionLedger
-│   ├── Duty/          DutyCatalog · DutyDispatcher ([근무 지시])
-│   ├── Direction/     NightRun(.Final/.Program/.Direction/.Tablet/.Ending/.Paradox/.Unavoidable/.Orders/.Duties/.Battery/.Camp/.Cctv/.Lead/.Guide/…) · NightClock · FinaleWatch · JudgeTarget(+Registry) · ParadoxMessage · ModelProgress · GuardRoomLoiter · IlluminanceTint
-│   │   └── Tension/   TensionDirector · EncounterScripts · SurpriseBudget · StagePoints · DirectionEvent
-│   ├── Stats/         FearAxisSystem · BandResolver · DayFloor · DaySummary · DutyLogEntry · NightSnapshot · RestartPolicy · WarningLedger
-│   └── Editor/        NightDuty.Editor.asmdef
-├── Tests/EditMode/    NightDuty.Tests.EditMode.asmdef
-├── Resources/         CaptureCast · FinaleCast · DoorPolicy · CctvConfig · AmbienceConfig · DirectionSounds · IlluminanceTone · InspectionAnomalyProps · StandIns/ …
-└── Flow/              asmdef 없음 → Assembly-CSharp. 씬과 코어를 잇는 구동기
-    │                  NightRunDriver · NightDutyResultMapper · SpaceZones · TabletBridge · FlowAutoInstall · MainMenuOptions
-    ├── Sensors/       PlayerSensors · GazeProbe · FlashlightRelay · DoorRelay · FinalRuleRelay · InspectionSensor (자동 설치)
-    ├── Finale/ · Capture/ · Audio/ · Direction/ · Presentation/ · Interaction/ · Player/ · Cctv/ · Ambience/
-    └── Editor/        DirectionSoundTableBuilder(소리 표 정본) · DoorPolicyBuilder · …
+├── Scripts/        NightDuty.Core.asmdef (references: [InstructionDT]) — 판정 · 수치 · 편성. Tests·Editor에 InternalsVisibleTo
+│                   Data/ — RuleSO(태블릿 표시 전용) · NightDeckTableSO(빈 폴백, 진선님 TabletDocument가 읽음)
+│                   Core · Data · Rules · FinalRules · Program · Paradox · Inspection · Duty · Direction(NightRun partial들, Tension/) · Stats · Editor
+├── Tests/EditMode/ NightDuty.Tests.EditMode.asmdef
+├── Resources/      런타임 설정 SO · 대역 모델 (DoorPolicy · CctvConfig · AmbienceConfig · DirectionSounds · IlluminanceTone · StandIns/ …)
+└── Flow/           asmdef 없음 → Assembly-CSharp. 씬과 코어를 잇는 구동기(NightRunDriver · TabletBridge · FlowAutoInstall …)
+                    Sensors · Interaction · Cctv · Ambience · Audio · Direction · Capture · Finale · Presentation · Player · Editor(DirectionSoundTableBuilder 등)
 ```
 
 - **`NightDuty.Core`는 연출을 참조하지 않습니다.** 축이 바뀌면 Core는 이벤트만 올리고, 무엇을 그릴지는 Flow가 정합니다. **asmdef에 참조를 추가해 우회하지 마십시오.**
@@ -205,27 +182,9 @@ NightRun.RequestEndNight ─▶ 수칙·점검 정산 ─▶ DaySummary ─▶ E
 - 구동기(`NightRunDriver`)는 씬에 놓지 않아도 자동 생성됩니다. 판정 시간은 `Tick(Time.deltaTime)` 실제 초 — 배속을 곱하지 않습니다. 실시간↔게임 분 환산은 **그날 배속**(`NightClock.…For(day)`)으로 합니다.
 - 재시작으로 되돌릴 상태는 `ISnapshotable`로 스냅샷에 넣습니다(밤 시작 / 체크포인트 02:16).
 
-### 4.3 핵심 API (요지)
+### 4.3 핵심 API
 
-- `NightRun`: `StartNewRun` · `BeginNight(day, clockMinutes)` · `Tick` · `Send(in JudgeSignal)` · `RequestEndNight` · `RestartAfterCapture` · `SignCheckpoint` · `BuildSummary` · `Day`·`Axes`·`IsCaptured`·`Cause` · 디버그 `DebugForceCapture`·`DebugAddAxis`·`DebugForceEncounter`·`DebugFireRuleCue` …
-- `EventBus`: `BandChanged`·`BandProgress`·`DayEnded`·`Captured`·`MessageSent`·`DirectionEmitted`·`FinalRuleSettled`·`NightRestarted` … `ClearAll()`.
-- `BandResolver`: `SetDayFloor` · `Shown` · `Peak` · `RestoreReached`. `FearAxisSystem.Lower(axis, amount, sourceId)`.
-- `NightClock`: `PhaseAt` · `IsJudging` · `RealSecondsAt(분, day)` · `MinuteAtRealSeconds(초, day)`. 추적기 이벤트 `Call1`·`Call2`·`ShiftEnded`.
-- `RestartPolicy`·`WarningLedger`·`NightSnapshot`: 재시작·경고·스냅샷 규칙 수치는 `RestartPolicy` 한 곳.
-- 세부 시그니처는 코드를 직접 읽으십시오. 이 절에 새 API를 길게 옮겨 적지 않습니다.
-
-### 4.4 신호 규칙
-
-- 응시·근접 샘플은 **0.1초 고정 간격**(반드시 **누산기** — §5.5), 응시는 대상이 없어도 빈 ID로 보냅니다. 판정 시간은 `Tick`으로만. `NightBegan`·`NightEndAccepted`는 NightRun이 만들므로 보내지 않습니다.
-- **같은 순간 순서:** `Tick` → `PassageCompleted` → `ZoneExited` → `InspectionCompleted` → `SpaceExited`.
-- **대상 ID**는 소문자·숫자·점이며 데이터와 글자까지 같아야 합니다(예: `toilet.stall.inner`, `inspect.K-3`).
-
-### 4.5 문 상호작용 (`Assets/_Game/Flow/Interaction/`)
-
-- `PlayerInteractor`(조준·게이트·판정 출처) · `DoorHandle`(벤더 `DoorScript` 여닫기) · `InteractionHud`(조준선·안내). 사거리 1.8m, `SphereCast` 반경 6cm, **트리거 무시**(벤더 트리거 상자가 커서 서 있기만 해도 잡힘, 반경 0이면 양문 틈으로 빠짐).
-- **판정 출처가 핵심입니다.** 상호작용기가 **조준한 그 문에만** `DoorRelay.BeginPlayerMove()`를 걸어 `ActionSource.Player`를 못 박습니다. 그래서 첫 프레임에 벤더 문의 `controls.openButton`을 `KeyCode.None`으로 거둡니다 — 빼면 한 프레임에 두 번 열리고 출처를 잃습니다.
-- **`Assets/NOT_Lonely/`를 타입으로 참조하지 않습니다.** `DoorHandle`이 리플렉션으로 씁니다.
-- 열리는 문은 `Resources/DoorPolicy.asset`(`Storage` / `Openable` / `Sealed`)이 정합니다. 잠긴 문은 움직이지 않으므로 판정 신호도 나가지 않습니다.
+- 진입점은 `NightRun`(`StartNewRun`·`BeginNight`·`Tick`·`Send`·`RequestEndNight`·`RestartAfterCapture`, 디버그 `Debug*`)과 `EventBus`(`ClearAll()`)입니다. 재시작·경고·스냅샷 수치는 `RestartPolicy` 한 곳. 세부 시그니처는 코드를 직접 읽으십시오.
 
 ### 4.6 코드에 남은 호환 흔적 — 새 코드에서 쓰지 마십시오
 
@@ -237,14 +196,10 @@ NightRun.RequestEndNight ─▶ 수칙·점검 정산 ─▶ DaySummary ─▶ E
 
 - 2026-10-03 폐기한 것(옛 24장 카드·카드 빌더·`DayDirector`·`RuleBook`/`RuleWatcher`/`JudgeWorld`·옛 `EncounterDirector`·옛 `ParadoxDirector`·`AnomalyCueDirector`·`ProximityProbe`·`BandTableSO`·`DayBriefText`·런타임 하네스·F3 콘솔)는 **되살리지 마십시오.**
 
-### 4.7 기획 데이터 테이블(DT) — 옮긴 값의 정본은 xlsx
+### 4.7 기획 데이터 테이블(DT)
 
-- 원본 `DesignData/INSTRUCTION_DT_v6.xlsx`(기획 담당이 고침) → 메뉴 `Tools/DT/검사만` → `Tools/DT/내보내기` → `Assets/Resources/DT/*.csv` + `Assets/DT/Generated/*.g.cs`. **CSV·`*.g.cs`는 손으로 고치지 않습니다**(다음 내보내기가 덮어씀). 사용법은 `../Docs/INSTRUCTION_DT_v6_개발전달/docs/`(README·연결법·변경내역 — 크니 검색해서 읽기).
-- 어셈블리: `Assets/DT/InstructionDT.asmdef`(런타임) · `Assets/DT/Editor/InstructionDT.Editor.asmdef`(내보내기). Core·Tests가 `InstructionDT`를 참조합니다(데이터 층 단방향 — Core→Flow 금지와 별개).
-- 코드 진입점 `NightDuty.DesignData`(`Scripts/Data/DesignData.cs`): `Setting`·`SettingInt`·`SettingBool(id)`, `SegmentMinute`, `DayInts`. 플레이마다 다시 읽고, 에디터에서는 파일에서 바로 읽습니다. 없는 ID·빈칸은 예외입니다.
-- 옮긴 값은 `static X => DesignData.Setting(390xxx);   // DT 390xxx 이름` 형태입니다. **숫자를 코드에 다시 적지 말고 xlsx를 고칩니다.** 상수가 필요한 자리(switch case·기본 인자·attribute)에는 DT 값을 못 쓰니 오버로드·if로 풉니다.
-- 옮긴 범위·남은 범위는 인수인계서 §6. 아직 옮기지 않은 값은 코드가 정본입니다. DT 값과 최종 기획서가 다르면 사용자에게 확인합니다.
-- `DesignDataTests`: 코드가 가리키는 설정 ID가 DT에 모두 있는지, DT를 바꾸면 코드가 따라가는지 확인합니다. 내보내기 뒤 EditMode를 돌리십시오.
+- 옮긴 값은 `static X => DesignData.Setting(390xxx);   // DT 390xxx 이름` 형태입니다. **숫자를 코드에 다시 적지 말고 xlsx를 고칩니다.** CSV·`*.g.cs`는 손으로 고치지 않습니다(다음 내보내기가 덮어씀).
+- 원본·내보내기·어셈블리·`DesignData` API·테스트는 `.claude/rules/design-data.md`.
 
 ---
 
@@ -272,61 +227,25 @@ NightRun.RequestEndNight ─▶ 수칙·점검 정산 ─▶ DaySummary ─▶ E
 12. **시야 밖 판정에 `OnBecameInvisible()`을 쓰지 마십시오.** 씬·그림자 카메라에도 반응합니다. 프러스텀(`GeometryUtility.TestPlanesAABB`) + `Physics.Linecast` 가림 + N프레임 연속 비가시를 조합합니다.
 13. 식별 타이머와 금지 응시 타이머는 분리합니다.
 14. 연출 구간은 내려가지 않습니다(래칫). 히스테리시스는 없습니다.
-
-### 5.4 오디오
-
-15. 횟수 단서는 반드시 단발 클립으로 발주합니다(루프는 횟수를 셀 수 없음).
-16. 분위기 효과음은 수칙 단서 신호를 보내지 않습니다.
-17. **소리는 키로 찾습니다.** 코드는 `DirectionSoundTableSO.Find/FindExact(키)`, 키→파일은 `DirectionSoundTableBuilder.Map` 한 곳. 새 소리는 Map에 줄을 더하고 메뉴 「야간근무/연출/소리 표만 다시 만들기」. 코드에 키를 더하면 `SoundWiringTests.RequiredKeys`에도 더하십시오.
-18. **Resources 아래에 같은 이름(확장자만 다른) 소리를 두지 마십시오.** `Resources.Load`가 아무거나 고릅니다.
-19. 외부에서 나는 소리(문·단서)는 3D로 실제 위치에서 냅니다. 2D는 태블릿·몸·스팅어·앰비언스 바닥만.
-
-### 5.5 신호·센서 함정
-
-20. **0.1초 고정 간격은 반드시 누산기로 구현하십시오**(`_acc += dt; while (_acc >= 0.1f) { _acc -= 0.1f; … }`). `Time.time` 게이트는 드리프트해 3초 응시가 3.4초가 됩니다.
-21. **`JudgeTarget.IdOf`는 `GetComponentInParent`로 ID를 찾습니다.** 콜라이더 없는 빈 오브젝트는 레이가 못 맞힙니다. 대상에는 작은 `BoxCollider`를 붙이고 Renderer는 끕니다.
-22. 손전등 상태는 바뀔 때마다 **그리고 밤 시작 직후 현재 상태 1회** 보내야 합니다. 유예 타이머는 코어가 셉니다.
-23. **런타임에 만든 오브젝트에 `HideFlags.DontSave`를 붙이지 마십시오.** 씬이 내려갈 때 파괴를 면해 에디터에 쌓입니다. 잔재는 `Resources.FindObjectsOfTypeAll<GameObject>()`로 찾아 지웁니다.
-24. 재시작 뒤 같은 공간에서 다시 시작하면 `SpaceZones`가 「바뀔 때만」 보내므로 `EventBus.NightRestarted`에서 기억을 비웁니다 — 공간 신호를 새로 만들 때도 같은 함정을 확인하십시오.
+15. **런타임에 만든 오브젝트에 `HideFlags.DontSave`를 붙이지 마십시오.** 씬이 내려갈 때 파괴를 면해 에디터에 쌓입니다. 잔재는 `Resources.FindObjectsOfTypeAll<GameObject>()`로 찾아 지웁니다.
 
 ---
 
 ## 6. 폴더 구조
 
-- `Assets/_Game/` — **팀의 실제 게임 콘텐츠.** 전부 git 추적. 벤더 프리팹을 고칠 때는 원본을 수정하지 말고 `Assets/_Game/Prefabs/`에 **Prefab Variant**를 만듭니다.
-- `Assets/0. Main/` — **공통 작업 폴더.** 게임 흐름 씬 `01 Scene/{Main,Loading,Play,Result,Contract}Scene`과 `06 Data/`.
-- `Assets/3.1. Programmer_lee/` — Lee 개인 폴더(`PlayScene_Lee.unity` 등).
-- `Assets/3.2 Programmer_Kim/` — 진선님 개인 폴더(SceneFlow·GameTime·GameSession·ResultController·PlayResultRouter·`PlaySystems.prefab` 등).
-  - 폴더명 표기가 불일치합니다(`3.1.` 뒤에는 점, `3.2` 뒤에는 없음). **경로를 하드코딩하지 마십시오.** `3.2 Programmer_Kim`은 브랜치명(`Programmer_Jinsun`)과 다릅니다.
-- `Assets/1. Design/`, `Assets/2. Art/` — 기획·아트 팀 작업 폴더.
-- `Assets/NOT_Lonely/` — 서드파티 패키지. **gitignore 대상**이며 팀원마다 같은 버전을 로컬에 설치합니다.
-- 개인 폴더는 일회성 실험 전용입니다. 공유 코드와 출시 콘텐츠는 처음부터 `_Game`에 둡니다(나중에 옮기면 참조가 깨집니다).
+- `Assets/_Game/` — **팀의 실제 게임 콘텐츠.** 전부 git 추적. 벤더 프리팹은 원본을 수정하지 말고 `Assets/_Game/Prefabs/`에 **Prefab Variant**를 만듭니다.
+- `Assets/0. Main/` — **공통 작업 폴더.** 흐름 씬 `01 Scene/{Main,Loading,Play,Result,Contract}Scene`과 `06 Data/`.
+- 개인 폴더 `Assets/3.1. Programmer_lee/`(Lee), `Assets/3.2 Programmer_Kim/`(진선님). 표기가 불일치하니(`3.1.` 뒤 점, `3.2` 뒤 없음) **경로를 하드코딩하지 마십시오.** `3.2 Programmer_Kim`은 브랜치명(`Programmer_Jinsun`)과 다릅니다. 개인 폴더는 일회성 실험 전용 — 공유 코드는 처음부터 `_Game`에(나중에 옮기면 참조가 깨집니다).
+- `Assets/1. Design/`, `Assets/2. Art/` — 기획·아트 팀 폴더. `Assets/NOT_Lonely/` — 서드파티, **gitignore 대상**, 팀원마다 같은 버전을 로컬에 설치.
 - `../Docs/` — `형상관리_매뉴얼.md`, `Claude outputs/`(인수인계서·CHANGELOG·QA 리포트).
 
 ---
 
-## 7. 씬과 라이팅
+## 7. 씬 · 라이팅 · 환경
 
-- 조도 연출용 라이트는 **Point/Spot + Realtime**입니다. Mixed는 간접광이 남습니다.
-- **벤더 데모씬의 조명은 전부 Area Light(베이크 전용)** 이라 실시간으로 켜고 꺼도 반영되지 않습니다.
-- Additional Light Shadow 아틀라스가 2048이라 그림자를 던지는 등이 많으면 부족합니다. 대부분 `Shadows: None`.
-- **벤더 데모씬 사본(`DemoScene_LeeTest.unity`)은 부품 창고로만 씁니다.** 그 안에서 작업하거나 커밋하지 마십시오.
-- **라이트맵 재베이크는 반드시 메뉴 「NightDuty/아트/라이트맵 재베이크 (창 광원 켜고 굽고 되돌림)」로.** 그냥 Generate Lighting을 누르면 평소 꺼 둔 창 광원(`WindowLights_<방>`) 없이 구워져 씬이 어두워집니다. 오래 걸리니 자리를 비울 때 돌립니다.
-- 베이크 품질은 시험값(해상도 10 · 간접 128 · 직접 16 · 바운스 2)입니다. 룩을 확정할 때 원래 값(28 · 512 · 32 · 3)으로 되돌려 다시 굽습니다(`Assets/2. Art/01 Scene/Art_DemoSceneSettings.lighting`).
-- 플레이어 카메라의 오클루전 컬링은 꺼 두었습니다(벤더 벽 키트의 빈 L자 Occluder가 화면을 지움). 구운 데이터는 남아 있어 체크박스로 되돌릴 수 있습니다.
-- 벤더 셰이더를 URP 17로 옮길 때: `InputData inputData = (InputData)0;` + `positionCS`·`normalizedScreenSpaceUV` 채우기, `_CLUSTER_LIGHT_LOOP` 키워드 추가. 섀도마스크 키워드는 넣지 마십시오(`mixedBakeMode = IndirectOnly`). 예: `Assets/2. Art/Shaders/NL_MaskedPBR_URP17.shader`.
-
----
-
-## 8. 환경 필수 수정과 알려진 문제
-
-1. **벤더 셰이더 수정 — 모든 PC에서 각자 해야 하며 커밋할 수 없습니다.**
-   `Assets/NOT_Lonely/HQ_AbandonedSchool/Shaders/NOT_Lonely_LightRays.shader`에서 `uniform float4 _CameraDepthTexture_TexelSize;` **두 줄을 삭제**합니다.
-   **증상:** `redefinition of '_CameraDepthTexture_TexelSize'`. `URP.unitypackage`를 다시 임포트하면 수정이 되돌아갑니다.
-2. `HQ_AbandonedSchool`은 함께 들어 있는 `URP.unitypackage`를 반드시 임포트해야 합니다.
-3. 콘솔의 `Account API did not become accessible...` 경고는 무시해도 됩니다.
-4. 압축 해제 시 백신이 `.cs`/`.unity` 파일을 격리한 사례가 있습니다. 벤더 폴더에 파일이 실제로 있는지 확인하십시오.
-5. 결과창→PlayScene 전환마다 「referenced script missing」 경고 1, `1. Design` `SuccessEndingSequence` 컴파일 경고 2는 알려진 것입니다.
+- **라이팅·베이크·벤더 셰이더·조도 라이트를 다루기 전에는 `.claude/rules/scene-lighting.md`를 먼저 읽으십시오.** MCP로만 작업하면 자동으로 불러오지 않습니다.
+- 콘솔의 알려진 경고(무시해도 됨): `Account API did not become accessible...`, 결과창→PlayScene 전환마다 「referenced script missing」 1개, `1. Design` `SuccessEndingSequence` 컴파일 경고 2개.
+- `redefinition of '_CameraDepthTexture_TexelSize'` 오류는 PC별 벤더 셰이더 수정이 빠진 것입니다(같은 파일 「환경 필수 수정」).
 
 ---
 
@@ -374,14 +293,36 @@ NightRun.RequestEndNight ─▶ 수칙·점검 정산 ─▶ DaySummary ─▶ E
 - **재지 않은 것을 적지 마십시오.** 수치·상태·개수를 적기 전에 에디터·코드에서 읽어 확인합니다(`eval`로 상수·에셋·씬 조회). 「있다/없다/끝났다」는 특히 위험하니 실측 날짜를 함께 적습니다. `enumValueIndex`는 열거자 값이 아니라 순번입니다.
 - **문서 갱신 규칙(2026-11-19 개정):**
   1. **변경 경위·시뮬 결과·QA 내역·사용자 요청 원문은 `../Docs/Claude outputs/CHANGELOG_야간근무.md` 맨 위에 추가합니다.** 이 파일 머리말에 개정 블록을 쌓지 않습니다.
-  2. **이 파일은 규약·함정·정본 위치가 바뀔 때만 해당 절을 고칩니다.** 폐기한 것은 지우고, 되살리면 안 되는 이름만 §4.6에 한 줄로 남깁니다.
+  2. **이 파일은 규약·함정·정본 위치가 바뀔 때만 해당 절을 고칩니다.** 영역별 함정은 해당 `.claude/rules/` 파일을 고칩니다(§11.4). 폐기한 것은 지우고, 되살리면 안 되는 이름만 §4.6에 한 줄로 남깁니다.
   3. 코드 상수(경계·델타·시간)는 옮겨 적지 말고 정본 위치만 적습니다.
 - 작업이 끝나면 인수인계서의 진행 상황·다음 작업을 갱신합니다.
 - 설계 산출물은 `../Docs/Claude outputs/`에 markdown으로 둡니다.
 - 병렬 에이전트를 쓸 때는 **공유 타입 시그니처를 모든 프롬프트에 똑같이 넣고** 「자기 것만 정의하라」고 지시합니다. 에디터·디바이스 반영은 **메인 세션 한 곳에서만** 합니다.
-- 경로는 세션마다 다를 수 있습니다. 절대경로를 하드코딩하지 말고 연결된 폴더를 먼저 확인하십시오.
-- **기기 파일 전송(원격 세션):** 기기 셸이 없으면 스테이징/커밋으로 옮깁니다. 기기로 올릴 때는 매번 **새 `/mnt/user-data/outputs/<새 폴더>`** 에 준비하고, `expectedMtimeMs`를 쓰고, 올린 뒤 크기를 확인합니다.
+- 경로는 PC·세션마다 다를 수 있습니다. 절대경로를 하드코딩하지 마십시오.
+- **기기 파일 전송(Claude 데스크탑 앱 원격 세션에서만 — Claude Code는 파일을 직접 고칩니다):** 기기 셸이 없으면 스테이징/커밋으로 옮깁니다. 기기로 올릴 때는 매번 **새 `/mnt/user-data/outputs/<새 폴더>`** 에 준비하고, `expectedMtimeMs`를 쓰고, 올린 뒤 크기를 확인합니다.
 - **IMGUI(디버그 패널):** 버튼 동작은 `Later(...)` 큐에 넣어 Update에서 실행, `GUI.matrix`는 finally에서 복구, 지원 안 되는 기호(✔✖⚠■) 금지.
+
+### 11.3 코드 변경 원칙 (카파시 가이드라인 기반)
+
+사소한 작업은 상식으로 판단하고, 그 밖에는 빠른 것보다 신중한 쪽을 택합니다.
+
+1. **코딩 전에 생각하기** — 착수 전에 가정을 적어 보이고 확실하지 않으면 묻습니다. 해석이 여럿이면 몰래 고르지 말고 선택지를 보입니다(기획·문구·확정 결정은 §1.1·§2.7). 더 단순한 방법이 있으면 말하고, 필요하면 반대 의견을 냅니다. 모호한 점은 **착수 전에** 묻고, 착수한 뒤에는 끝까지 갑니다. 작업 중 새로 모호한 점이 생기면 멈추고 짚어 묻습니다.
+2. **단순하게** — 요청 밖의 기능·설정값·확장점(새 SO 필드·인터페이스·베이스 클래스 포함), 한 곳에서만 쓰는 추상화, 일어날 수 없는 상황의 예외 처리를 넣지 않습니다(`DesignData`의 없는 ID 예외처럼 의도된 검사는 유지). 훨씬 짧게 쓸 수 있으면 다시 씁니다.
+3. **필요한 곳만 고치기** — 주변 코드·주석·포맷을 「개선」하지 않고, 깨지지 않은 코드는 리팩터링하지 않으며, 기존 스타일을 따릅니다. 진선님 코드(`3.2 Programmer_Kim`)는 요청 범위만 고치고 보고에 이유를 적습니다. 관련 없는 죽은 코드는 언급만 하고(§4.6 호환 흔적은 표에 적힌 때에만 지움), 내 변경으로 안 쓰이게 된 using·필드·메서드만 지웁니다. **바뀐 모든 줄이 요청에 직접 이어져야 합니다.**
+4. **검증 가능한 목표** — 판정·수치 버그와 새 판정·검증 로직은 실패하는 EditMode 테스트를 먼저 쓰고 통과시킵니다. 리팩터링은 전후 결과가 같은지 확인합니다(§3.3). 여러 단계 작업은 단계마다 확인 방법을 붙인 짧은 계획을 먼저 보이고, 완료 보고에 무엇으로 확인했는지 적습니다(§11.2).
+
+### 11.4 영역별 규칙 (`.claude/rules/`)
+
+특정 영역에서만 필요한 함정은 아래 파일에 있습니다. Claude Code는 해당 경로의 파일을 다룰 때 자동으로 불러옵니다. **원격 세션이거나 MCP로만 작업할 때는 해당 파일을 직접 읽으십시오.**
+
+| 파일 | 내용 |
+|---|---|
+| `cctv-ambience.md` | 경비실 CCTV · 엠비언트(런타임 자동 설치) |
+| `audio.md` | 소리 발주 · 키로 찾기 · 3D/2D |
+| `door-interaction.md` | 문 상호작용 · 판정 출처 · DoorPolicy |
+| `signals-sensors.md` | 신호 규칙(순서·대상 ID) · 센서 함정(누산기 · JudgeTarget · 손전등 · 재시작) |
+| `design-data.md` | DT 원본 · 내보내기 · 어셈블리 · `DesignData` API · 테스트 |
+| `scene-lighting.md` | 조도 라이트 · 베이크 · 벤더 셰이더 · PC별 환경 수정 |
 
 ---
 

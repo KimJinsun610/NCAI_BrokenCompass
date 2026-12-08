@@ -24,6 +24,10 @@ namespace NightDuty.EditorTools
         private const string ChildPrefix = "Inspect ";
         private const float Inflate = 0.04f;
 
+        // 거울 T-3(135020)은 소품을 감싸지 않고 위의 형광등 자리에 놓는다 — 거울을 덮으면 T7(rule.T7.mirror) 응시를 가린다.
+        private const float MirrorLampGap = 0.02f;      // 거울 윗변과 상자 밑면 사이(m)
+        private const float MirrorLampHeight = 0.30f;   // 상자 높이(m) — 이상 연출 형광등(윗변 + 0.14m)이 들어간다
+
         /// <summary>항목 ID → 씬 경로.</summary>
         public static readonly KeyValuePair<string, string>[] Map =
         {
@@ -84,6 +88,13 @@ namespace NightDuty.EditorTools
                 {
                     report.AppendLine("렌더러 없음: " + id + " ← " + path);
                     continue;
+                }
+
+                if (id == "135020")
+                {
+                    bounds = new Bounds(
+                        new Vector3(bounds.center.x, bounds.max.y + MirrorLampGap + MirrorLampHeight * 0.5f, bounds.center.z),
+                        new Vector3(bounds.size.x, MirrorLampHeight - Inflate, bounds.size.z));
                 }
 
                 GameObject child = FindOrCreateChild(host, ChildPrefix + InspectionCatalog.CodeOf(id));   // 씬 이름은 표시 코드(Inspect H-1)

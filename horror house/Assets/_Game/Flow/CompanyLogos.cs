@@ -33,6 +33,18 @@ public static class CompanyLogos
         get { return Load(HighTecherPath); }
     }
 
+    /// <summary>VARCO(어두운 바탕용, 흰 글자) — 메인 화면 제작지원 팝업. 없으면 null.</summary>
+    public static Sprite VarcoOnDark
+    {
+        get { return Load("Logos/logo_varco_white"); }
+    }
+
+    /// <summary>VARCO(밝은 바탕용, 검은 글자) — 엔딩 크레딧. 없으면 null.</summary>
+    public static Sprite VarcoOnLight
+    {
+        get { return Load("Logos/logo_varco_dark"); }
+    }
+
     /// <summary>Broken Compass(팀) 로고 — 시작 스플래시용. 이미지를 <c>Resources/Logos/logo_brokencompass</c>로 넣으면 쓰인다. 없으면 null(경고 없음).</summary>
     public static Sprite BrokenCompass
     {

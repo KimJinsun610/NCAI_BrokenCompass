@@ -266,7 +266,7 @@ public sealed class MainMenuPlayerNote : MonoBehaviour
         {
             Loc.T("note.p1", "플레이어 여러분께,"),
             Loc.T("note.p2", "먼저 Instruction을 플레이해 주셔서 진심으로 감사드립니다."),
-            Loc.T("note.p3", "Instruction은 NCAI의 지원을 받아 VARCO AI를 활용하여 개발한 게임으로, 소규모 개발팀 Team Broken Compass가 함께 고민하고 노력하며 만들어 나가고 있는 프로젝트입니다."),
+            Loc.T("note.p3", "Instruction은 NCAI의 지원을 받아 VARCO 3D, VARCO Sound를 활용하여 개발한 게임으로, 소규모 개발팀 Team Broken Compass가 함께 고민하고 노력하며 만들어 나가고 있는 프로젝트입니다."),
             Loc.T("note.p4", "아직 부족한 부분이 있을 수 있지만, 이번 데모를 통해 보내주시는 여러분의 관심과 의견은 게임을 더욱 발전시켜 나가는 데 큰 도움이 될 것입니다. 여러분께서 경험하신 모든 순간과 남겨주시는 피드백을 소중히 여기며, 이를 바탕으로 더 나은 게임을 만들어 나가겠습니다."),
             Loc.T("note.p5", "이번 데모가 끝이 아닌, 앞으로 선보일 정식 버전의 시작이 되기를 바랍니다. 정식 버전에서 더욱 발전된 모습으로 다시 찾아뵙겠습니다."),
             Loc.T("note.p6", "플레이해 주셔서 다시 한번 감사드립니다."),

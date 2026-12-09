@@ -109,13 +109,14 @@ public sealed class EndingCredits
     private const float LogoRowY = 745f;
     private const float NcaiWidth = 150f;     // NCAI 로고 폭(옛 높이 48 기준 ≈ 215)
     private const float TecherHeight = 72f;   // 하이테커 로고 높이(옛 48)
-    private const float LogoGap = 56f;
+    private const float VarcoHeight = 36f;    // VARCO 로고 높이(폭 ≈ 220)
+    private const float LogoGap = 44f;
     private const float ThanksY1 = 880f;
     private const float ThanksY2 = 922f;
     private static readonly Color TextColor = new Color(0.16f, 0.16f, 0.16f, 1f);
 
     /// <summary>
-    /// 종이 위에 [제작지원] · NCAI · 하이테커 로고 · 감사 문구 두 줄을 얹는다(글자는 <see cref="Loc"/>를 거쳐 영어 버전도 나온다).
+    /// 종이 위에 [제작지원] · NCAI · 하이테커 · VARCO 로고 · 감사 문구 두 줄을 얹는다(글자는 <see cref="Loc"/>를 거쳐 영어 버전도 나온다).
     /// 배경 그림(bg_final.png)에는 이 부분이 비어 있다. 위치는 그림과 같은 비율(앵커)로 잡아 화면 비율이 달라도 종이를 따라간다.
     /// </summary>
     private static void BuildSupportBlock(Transform root, TMPro.TMP_FontAsset font, Transform fade)
@@ -124,15 +125,19 @@ public sealed class EndingCredits
 
         Sprite ncai = CompanyLogos.NcaiOnLight;
         Sprite tecer = CompanyLogos.HighTecher;
-        // 두 로고가 비슷한 크기로 보이게 — NCAI는 가로로 길어 폭 기준으로 줄이고, 하이테커는 폭이 좁아 높이 기준으로 키운다.
+        Sprite varco = CompanyLogos.VarcoOnLight;
+        // 로고가 비슷한 크기로 보이게 — NCAI는 가로로 길어 폭 기준으로 줄이고, 하이테커는 폭이 좁아 높이 기준으로 키운다.
         float wN = ncai != null ? NcaiWidth : 0f;
         float hN = ncai != null ? NcaiWidth / CompanyLogos.Aspect(ncai) : 0f;
         float hT = tecer != null ? TecherHeight : 0f;
         float wT = tecer != null ? TecherHeight * CompanyLogos.Aspect(tecer) : 0f;
+        float wV = varco != null ? VarcoHeight * CompanyLogos.Aspect(varco) : 0f;
         float gap = (ncai != null && tecer != null) ? LogoGap : 0f;
-        float left = PaperCenterX - (wN + gap + wT) * 0.5f;
+        float gapV = varco != null ? LogoGap : 0f;
+        float left = PaperCenterX - (wN + gap + wT + gapV + wV) * 0.5f;
         if (ncai != null) AddLogo(root, "Logo_Ncai", ncai, left + wN * 0.5f, wN, hN);
         if (tecer != null) AddLogo(root, "Logo_HighTecher", tecer, left + wN + gap + wT * 0.5f, wT, hT);
+        if (varco != null) AddLogo(root, "Logo_Varco", varco, left + wN + gap + wT + gapV + wV * 0.5f, wV, VarcoHeight);
 
         AddText(root, "Txt_Thanks1", Loc.T("credits.thanks1", "근무해주셔서 감사합니다."), font, 24f, ThanksY1);
         AddText(root, "Txt_Thanks2", Loc.T("credits.thanks2", "다시 뵐 날을 기대하겠습니다."), font, 24f, ThanksY2);

@@ -31,7 +31,8 @@ public sealed class MainMenuCredits : MonoBehaviour
     public const float DimAlpha = 0.85f;
 
     private const float HighTecherWidth = 190f;   // 0.5배(옛 380)
-    private const float LogoGap = 440f;   // 두 로고 가운데 사이 거리(가운데에 가깝게)
+    private const float LogoGap = 440f;   // 이웃한 로고 가운데 사이 거리
+    private const float VarcoWidth = 260f;
     private const float LogoY = 70f;      // 로고 높이(화면 가운데 기준, 위로)
     private const float GlowDiameter = 288f;   // 하이테커 뒤 흐린 흰 원 지름
     private const float GlowAlpha = 0.20f;     // 원 한가운데 불투명도
@@ -215,16 +216,24 @@ public sealed class MainMenuCredits : MonoBehaviour
         if (ncai != null)
         {
             Vector2 size = new Vector2(HighTecherWidth, HighTecherWidth / CompanyLogos.Aspect(ncai));
-            MakeImage(root, "Ncai", ncai, Color.white, size, new Vector2(-LogoGap * 0.5f, LogoY));
+            MakeImage(root, "Ncai", ncai, Color.white, size, new Vector2(-LogoGap, LogoY));
         }
 
         // 하이테커(짙은 글자라 뒤에 스프레이처럼 경계가 풀어지는 반투명 흰 원).
         if (tecer != null)
         {
-            Vector2 at = new Vector2(LogoGap * 0.5f, LogoY);
+            Vector2 at = new Vector2(0f, LogoY);
             MakeImage(root, "HighTecherGlow", SoftCircle(), new Color(1f, 1f, 1f, GlowAlpha),
                 new Vector2(GlowDiameter, GlowDiameter), at);
             MakeImage(root, "HighTecher", tecer, Color.white, new Vector2(HighTecherWidth, logoHeight), at);
+        }
+
+        // VARCO(흰 글자 판) — NCAI · 하이테커 · VARCO 순서.
+        Sprite varco = CompanyLogos.VarcoOnDark;
+        if (varco != null)
+        {
+            Vector2 size = new Vector2(VarcoWidth, VarcoWidth / CompanyLogos.Aspect(varco));
+            MakeImage(root, "Varco", varco, Color.white, size, new Vector2(LogoGap, LogoY));
         }
 
         // 오른쪽 아래 close.

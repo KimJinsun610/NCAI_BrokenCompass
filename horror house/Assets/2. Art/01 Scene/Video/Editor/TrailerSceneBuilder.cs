@@ -18,7 +18,7 @@ using UnityEngine.Timeline;
 public static class TrailerSceneBuilder
 {
     const string SourceScene = "Assets/0. Main/01 Scene/PlayScene.unity";
-    const string VideoDir = "Assets/Video";
+    const string VideoDir = "Assets/2. Art/01 Scene/Video";
     const string TargetScene = VideoDir + "/Trailer.unity";
     const string TimelinePath = VideoDir + "/Trailer_Timeline.playable";
 
@@ -33,7 +33,8 @@ public static class TrailerSceneBuilder
     {
         if (!AssetDatabase.IsValidFolder(VideoDir))
         {
-            AssetDatabase.CreateFolder("Assets", "Video");
+            Debug.LogError("[Trailer] 폴더가 없습니다: " + VideoDir);
+            return;
         }
 
         if (File.Exists(TargetScene) || File.Exists(TimelinePath))

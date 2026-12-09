@@ -1,0 +1,94 @@
+{
+  "shots": [
+    {
+      "name": "01 창밖 얼굴",
+      "figure": "mob.windowman",
+      "figurePos": {"x": 8.15, "y": 0.49, "z": 57.3},
+      "figureYaw": 180,
+      "figureScale": 1.3,
+      "camPos": {"x": 8.25, "y": 2.93, "z": 53.2},
+      "lookAt": {"x": 8.25, "y": 2.6, "z": 57.3},
+      "fov": 50, "seconds": 0.30, "roll": 0, "shake": 0.3, "flash": true
+    },
+    {
+      "name": "02 복도 끝 모형",
+      "figure": "mob.dummy.stand",
+      "figurePos": {"x": 53.3, "y": 1.5, "z": 46.4},
+      "figureYaw": 270,
+      "figureScale": 1,
+      "camPos": {"x": 46.0, "y": 2.93, "z": 46.4},
+      "lookAt": {"x": 53.3, "y": 2.7, "z": 46.4},
+      "fov": 50, "seconds": 0.25, "roll": 0, "shake": 0.3, "flash": true
+    },
+    {
+      "name": "03 화장실 여자아이",
+      "figure": "mob.girl.stand",
+      "figurePos": {"x": 1.4, "y": 1.5, "z": 32.9},
+      "figureYaw": 90,
+      "figureScale": 1,
+      "camPos": {"x": 5.3, "y": 2.93, "z": 32.6},
+      "lookAt": {"x": 1.0, "y": 2.3, "z": 33.0},
+      "fov": 50, "seconds": 0.22, "roll": 4, "shake": 0.4, "flash": true
+    },
+    {
+      "name": "04 천장 다리",
+      "figure": "mob.legs",
+      "figurePos": {"x": 44.0, "y": 5.5, "z": 46.4},
+      "figureYaw": 270,
+      "figureScale": 1,
+      "camPos": {"x": 41.5, "y": 2.93, "z": 46.4},
+      "lookAt": {"x": 44.0, "y": 4.1, "z": 46.4},
+      "fov": 55, "seconds": 0.20, "roll": -6, "shake": 0.5, "flash": true
+    },
+    {
+      "name": "05 앉은 소년",
+      "figure": "mob.boy",
+      "figurePos": {"x": 46.33, "y": 1.5, "z": 36.28},
+      "figureYaw": 271,
+      "figureScale": 1,
+      "camPos": {"x": 44.2, "y": 2.5, "z": 36.3},
+      "lookAt": {"x": 46.3, "y": 2.2, "z": 36.3},
+      "fov": 50, "seconds": 0.18, "roll": 5, "shake": 0.5, "flash": true
+    },
+    {
+      "name": "06 사람 나무",
+      "figure": "mob.tree",
+      "figurePos": {"x": 46.0, "y": 1.5, "z": 46.4},
+      "figureYaw": 270,
+      "figureScale": 1,
+      "camPos": {"x": 40.0, "y": 2.93, "z": 46.4},
+      "lookAt": {"x": 46.0, "y": 3.3, "z": 46.4},
+      "fov": 55, "seconds": 0.16, "roll": -4, "shake": 0.6, "flash": true
+    },
+    {
+      "name": "07 과학실 모형 가까이",
+      "figure": "mob.dummy.stand",
+      "figurePos": {"x": 48.0, "y": 1.5, "z": 42.0},
+      "figureYaw": 270,
+      "figureScale": 1,
+      "camPos": {"x": 46.2, "y": 2.9, "z": 42.0},
+      "lookAt": {"x": 48.0, "y": 2.9, "z": 42.0},
+      "fov": 50, "seconds": 0.14, "roll": 7, "shake": 0.7, "flash": true
+    },
+    {
+      "name": "08 검은 남자",
+      "figure": "mob.blackman",
+      "figurePos": {"x": 44.0, "y": 1.5, "z": 46.4},
+      "figureYaw": 90,
+      "figureScale": 1,
+      "camPos": {"x": 50.0, "y": 2.93, "z": 46.4},
+      "lookAt": {"x": 44.0, "y": 2.8, "z": 46.4},
+      "fov": 50, "seconds": 0.12, "roll": -8, "shake": 0.8, "flash": true
+    },
+    {
+      "name": "09 얼굴 클로즈업(마지막)",
+      "figure": "mob.windowman",
+      "figurePos": {"x": 8.15, "y": 0.49, "z": 57.3},
+      "figureYaw": 180,
+      "figureScale": 1.3,
+      "camPos": {"x": 8.25, "y": 2.8, "z": 55.6},
+      "lookAt": {"x": 8.25, "y": 2.6, "z": 57.3},
+      "fov": 45, "seconds": 0.43, "roll": 0, "shake": 0.9, "flash": true
+    }
+  ]
+}

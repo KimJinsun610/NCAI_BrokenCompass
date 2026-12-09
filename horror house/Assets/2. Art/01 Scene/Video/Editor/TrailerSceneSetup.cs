@@ -13,7 +13,7 @@ using UnityEngine.SceneManagement;
 /// </summary>
 public static class TrailerSceneSetup
 {
-    const string ScenePath = "Assets/Video/Trailer.unity";
+    const string ScenePath = "Assets/2. Art/01 Scene/Video/Trailer.unity";
     const string FlashlightName = "Flashlight_ON_FirstPerson";
 
     // 컷 앵커의 처음 자리: 위치와 바라볼 점(월드). 1층 바닥 y=1.5, 눈높이는 게임 카메라와 같은 y=2.93.
@@ -120,6 +120,31 @@ public static class TrailerSceneSetup
         }
 
         stage.ShowCut(stage.CurrentCut + 1);
+    }
+
+    // 마지막 2초 「무서운 장면 몰아치기」 — 샷 목록은 같은 폴더의 ScareShots.json.
+    [MenuItem("Tools/Video/Scare Montage/Play (Play Mode)")]
+    public static void PlayScareMontage()
+    {
+        TrailerScareMontage.PlayActive();
+    }
+
+    [MenuItem("Tools/Video/Scare Montage/Preview Next Shot (Play Mode)")]
+    public static void PreviewNextScareShot()
+    {
+        TrailerScareMontage.PreviewNextActive();
+    }
+
+    [MenuItem("Tools/Video/Scare Montage/Preview Same Shot Again (Play Mode)")]
+    public static void PreviewSameScareShot()
+    {
+        TrailerScareMontage.PreviewSameActive();
+    }
+
+    [MenuItem("Tools/Video/Scare Montage/Reload Shots (Play Mode)")]
+    public static void ReloadScareShots()
+    {
+        TrailerScareMontage.ReloadActive();
     }
 
     // 게임 화면과 색감·화각이 같도록 플레이어 카메라의 설정(URP 후처리·안티앨리어싱 포함)을 옮긴다.
